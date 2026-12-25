@@ -23,7 +23,7 @@ env:
   # Pinned so a new stable release cannot fail CI or change the deployed
   # build without a code change. Bump by hand and fix any new warnings.
   # Dependency versions are pinned by Cargo.lock (--locked).
-  RUST_VERSION: "1.100.1"
+  RUST_VERSION: "1.101.0"
 
 jobs:
   rust:
@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      WASM_PACK_VERSION: "0.15.1"
+      WASM_PACK_VERSION: "0.15.2"
     outputs:
       artifact: ${{ steps.artifact.outputs.name }}
     steps:
