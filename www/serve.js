@@ -56,7 +56,7 @@ let buildError = null;
 let waiting = [];
 const reloadClients = new Set();
 
-const compiler = webpack(config);
+const compiler = webpack({ ...config, mode: "development" });
 compiler.hooks.invalid.tap("serve", () => {
   compiling = true;
 });
