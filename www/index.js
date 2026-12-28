@@ -32,6 +32,11 @@ function showError(message) {
     }, 3000);
 }
 
+// Errors returned from Rust are thrown as plain strings, not Error objects
+function errorMessage(err, fallback) {
+    return (typeof err === "string" ? err : err?.message) || fallback;
+}
+
 function enc_on() {
     if (!wasmLoaded) {
         showError("Encryption module not loaded yet");
@@ -62,7 +67,7 @@ function enc_on() {
         q("#outbox").style.color = "";
     } catch (err) {
         console.error("Encryption error:", err);
-        showError(err.message || "Encryption failed");
+        showError(errorMessage(err, "Encryption failed"));
     }
 }
 
@@ -114,7 +119,7 @@ function dec_on() {
         q("#outbox").style.color = "";
     } catch (err) {
         console.error("Decryption error:", err);
-        showError(err.message || "Decryption failed - check password and input");
+        showError(errorMessage(err, "Decryption failed - check password and input"));
     }
 }
 
