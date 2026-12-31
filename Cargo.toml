@@ -22,3 +22,7 @@ aes-gcm = "0.11"
 lto = true
 opt-level = 3
 codegen-units = 1
+
+# PBKDF2 runs 600,000 iterations per key, which is slow without optimization
+[profile.test]
+opt-level = 3

@@ -10,6 +10,7 @@ This application has been migrated from AES-CBC to the **AES-GCM** (Galois/Count
 
 - Data integrity checks are now performed automatically upon decryption, preventing tampering.
 - Employs modern WebAssembly (`wasm-pack`) + Rust cryptographic libraries (`aes-gcm`, `pbkdf2`).
+- Keys are derived with 600,000 PBKDF2-HMAC-SHA256 iterations. New ciphertexts start with `v2.`; older ones without a prefix (100,000 iterations) can still be decrypted. Encrypt them again to move them to `v2`.
 
 ## UI & UX Enhancements
 
@@ -36,7 +37,7 @@ flowchart LR
         R((getrandom)):::process --> S[Salt <br>16B]:::data
         R --> N[Nonce <br>12B]:::data
         
-        P --> KDF{PBKDF2 <br>HMAC-SHA256}:::crypto
+        P --> KDF{PBKDF2 <br>HMAC-SHA256 <br>600,000 iterations}:::crypto
         S --> KDF
         KDF --> K[Key <br>32B]:::data
         
@@ -50,7 +51,8 @@ flowchart LR
         C -.-> Concat
         
         Concat --> B64{Base64 Encode}:::process
-        B64 --> Out([Encrypted String]):::output
+        B64 --> V(["Prepend 'v2.'"]):::process
+        V --> Out([Encrypted String]):::output
     end
 ```
 
@@ -68,14 +70,16 @@ flowchart LR
         In([Encrypted String]):::input
         P2([Password]):::input
         
-        In --> B64D{Base64 Decode}:::process
+        In --> V2{"Version <br>'v2.' or none (v1)"}:::process
+        V2 --> B64D{Base64 Decode}:::process
+        V2 -.-> KDF2
         B64D --> Split((Split)):::process
         
         Split -.-> S2[Salt <br>16B]:::data
         Split -.-> N2[Nonce <br>12B]:::data
         Split -.-> C2[Ciphertext <br>+ Auth Tag]:::data
         
-        P2 --> KDF2{PBKDF2 <br>HMAC-SHA256}:::crypto
+        P2 --> KDF2{PBKDF2 <br>HMAC-SHA256 <br>v2: 600,000 / v1: 100,000}:::crypto
         S2 --> KDF2
         KDF2 --> K2[Key <br>32B]:::data
         
